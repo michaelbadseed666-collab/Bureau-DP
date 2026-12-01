@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bureau DP - Fontainebleau</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>🏛️ Bureau DP - Fontainebleau</h1>
+      <nav>
+        <a href="#dashboard">Tableau de bord</a>
+        <a href="#nemours">Nemours</a>
+        <a href="#avon">Avon</a>
+        <a href="#champagne">Champagne-sur-Seine</a>
+        <a href="#souppes">Souppes-sur-Loing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tableau de bord global -->
+    <section id="dashboard" class="dashboard">
+      <div class="card">
+        <h2>📊 Synthèse Globale</h2>
+        <p><strong>Dossiers en cours :</strong> <span id="total-dossiers">12</span></p>
+        <p><strong>Actions urgentes :</strong> <span id="urgent-actions">3</span></p>
+        <p><strong>Prochaine réunion :</strong> <span id="next-meeting">05/12/2026 (Nemours)</span></p>
+      </div>
+
+      <div class="card">
+        <h2>🗺️ Carte Globale</h2>
+        <div id="global-map"></div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Mes Notes</h2>
+        <textarea id="note-input" rows="4" placeholder="Saisissez vos notes ici..." style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ccc;"></textarea>
+        <button onclick="saveNote()" style="margin-top: 0.5rem; padding: 0.5rem 1rem; background: #0053B3; color: white; border: none; border-radius: 4px; cursor: pointer;">Enregistrer la note</button>
+        <button onclick="analyzeWithMistral()" style="margin-top: 0.5rem; padding: 0.5rem 1rem; background: #2E8B57; color: white; border: none; border-radius: 4px; cursor: pointer;">Analyser avec Mistral AI</button>
+        <div id="saved-notes" style="margin-top: 1rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📌 Dernières Notes</h2>
+        <ul>
+          <li>📄 <a href="#" onclick="showCR('reunion-securite')">CR Réunion Sécurité - 25/11</a></li>
+          <li>📄 <a href="#" onclick="showCR('budget-2026')">Note Budget 2026</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section Nemours -->
+    <section id="nemours" style="display: none;">
+      <div class="header-content" style="margin-top: 2rem;">
+        <h1>🏛️ Bureau DP - Nemours</h1>
+        <nav>
+          <a href="#dashboard">Retour au tableau de bord</a>
+        </nav>
+      </div>
+      <div class="tabs">
+        <button class="tab-button active" onclick="openTab('nemours-synthese')">Synthèse</button>
+        <button class="tab-button" onclick="openTab('nemours-carte')">Carte</button>
+        <button class="tab-button" onclick="openTab('nemours-contacts')">Contacts</button>
+        <button class="tab-button" onclick="openTab('nemours-dossiers')">Dossiers</button>
+      </div>
+      <div id="nemours-synthese" class="tab-content active">
+        <h2>📌 Synthèse Territoriale</h2>
+        <p><strong>Enjeux :</strong> Logement social, sécurité routière, éducation.</p>
+        <p><strong>Acteurs clés :</strong> Mairie de Nemours, Collège J. Ferry.</p>
+      </div>
+      <div id="nemours-carte" class="tab-content">
+        <h2>🗺️ Carte Interactive</h2>
+        <div id="nemours-map"></div>
+      </div>
+      <div id="nemours-contacts" class="tab-content">
+        <h2>📞 Carnet d'Adresses</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Fonction</th>
+              <th>Structure</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+            </tr>
+          </thead>
+          <tbody id="nemours-contacts-body">
+            <tr>
+              <td>Dupont Jean</td>
+              <td>Maire</td>
+              <td>Mairie de Nemours</td>
+              <td>jean.dupont@nemours.fr</td>
+              <td>01 23 45 67 89</td>
+            </tr>
+            <tr>
+              <td>Martin Sophie</td>
+              <td>Directrice</td>
+              <td>Collège J. Ferry</td>
+              <td>sophie.martin@ac-creteil.fr</td>
+              <td>01 98 76 54 32</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="nemours-dossiers" class="tab-content">
+        <h2>📁 Dossiers</h2>
+        <div class="kanban">
+          <div class="kanban-column">
+            <h3>À faire</h3>
+            <div class="kanban-cards" id="nemours-todo-cards">
+              <div class="kanban-card">
+                <h4>Sécurité fête du 10/12</h4>
+                <p><strong>Échéance :</strong> 05/12/2026</p>
+                <p><strong>Responsable :</strong> Police municipale</p>
+                <p><strong>Priorité :</strong> Urgent</p>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-column">
+            <h3>En cours</h3>
+            <div class="kanban-cards" id="nemours-in-progress-cards">
+              <div class="kanban-card">
+                <h4>Rénovation école J. Ferry</h4>
+                <p><strong>Échéance :</strong> 15/12/2026</p>
+                <p><strong>Responsable :</strong> Moi</p>
+                <p><strong>Priorité :</strong> Haute</p>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-column">
+            <h3>Validé</h3>
+            <div class="kanban-cards" id="nemours-done-cards">
+              <div class="kanban-card">
+                <h4>Plan canicule 2026</h4>
+                <p><strong>Échéance :</strong> 10/12/2026</p>
+                <p><strong>Responsable :</strong> Sous-préfet</p>
+                <p><strong>Priorité :</strong> Moyenne</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sections pour Avon, Champagne-sur-Seine, Souppes-sur-Loing -->
+    <section id="avon" style="display: none;">
+      <div class="header-content" style="margin-top: 2rem;">
+        <h1>🏛️ Bureau DP - Avon</h1>
+        <nav>
+          <a href="#dashboard">Retour au tableau de bord</a>
+        </nav>
+      </div>
+      <div class="tabs">
+        <button class="tab-button active" onclick="openTab('avon-synthese')">Synthèse</button>
+        <button class="tab-button" onclick="openTab('avon-carte')">Carte</button>
+        <button class="tab-button" onclick="openTab('avon-contacts')">Contacts</button>
+        <button class="tab-button" onclick="openTab('avon-dossiers')">Dossiers</button>
+      </div>
+      <div id="avon-synthese" class="tab-content active">
+        <h2>📌 Synthèse Territoriale</h2>
+        <p><strong>Enjeux :</strong> Transport, environnement.</p>
+      </div>
+      <div id="avon-carte" class="tab-content">
+        <h2>🗺️ Carte Interactive</h2>
+        <div id="avon-map"></div>
+      </div>
+      <div id="avon-contacts" class="tab-content">
+        <h2>📞 Carnet d'Adresses</h2>
+        <p>Aucun contact pour l'instant.</p>
+      </div>
+      <div id="avon-dossiers" class="tab-content">
+        <h2>📁 Dossiers</h2>
+        <p>Aucun dossier pour l'instant.</p>
+      </div>
+    </section>
+
+    <section id="champagne" style="display: none;">
+      <div class="header-content" style="margin-top: 2rem;">
+        <h1>🏛️ Bureau DP - Champagne-sur-Seine</h1>
+        <nav>
+          <a href="#dashboard">Retour au tableau de bord</a>
+        </nav>
+      </div>
+      <div class="tabs">
+        <button class="tab-button active" onclick="openTab('champagne-synthese')">Synthèse</button>
+        <button class="tab-button" onclick="openTab('champagne-carte')">Carte</button>
+        <button class="tab-button" onclick="openTab('champagne-contacts')">Contacts</button>
+        <button class="tab-button" onclick="openTab('champagne-dossiers')">Dossiers</button>
+      </div>
+      <div id="champagne-synthese" class="tab-content active">
+        <h2>📌 Synthèse Territoriale</h2>
+        <p><strong>Enjeux :</strong> Industrie, logement.</p>
+      </div>
+      <div id="champagne-carte" class="tab-content">
+        <h2>🗺️ Carte Interactive</h2>
+        <div id="champagne-map"></div>
+      </div>
+      <div id="champagne-contacts" class="tab-content">
+        <h2>📞 Carnet d'Adresses</h2>
+        <p>Aucun contact pour l'instant.</p>
+      </div>
+      <div id="champagne-dossiers" class="tab-content">
+        <h2>📁 Dossiers</h2>
+        <p>Aucun dossier pour l'instant.</p>
+      </div>
+    </section>
+
+    <section id="souppes" style="display: none;">
+      <div class="header-content" style="margin-top: 2rem;">
+        <h1>🏛️ Bureau DP - Souppes-sur-Loing</h1>
+        <nav>
+          <a href="#dashboard">Retour au tableau de bord</a>
+        </nav>
+      </div>
+      <div class="tabs">
+        <button class="tab-button active" onclick="openTab('souppes-synthese')">Synthèse</button>
+        <button class="tab-button" onclick="openTab('souppes-carte')">Carte</button>
+        <button class="tab-button" onclick="openTab('souppes-contacts')">Contacts</button>
+        <button class="tab-button" onclick="openTab('souppes-dossiers')">Dossiers</button>
+      </div>
+      <div id="souppes-synthese" class="tab-content active">
+        <h2>📌 Synthèse Territoriale</h2>
+        <p><strong>Enjeux :</strong> Agriculture, tourisme.</p>
+      </div>
+      <div id="souppes-carte" class="tab-content">
+        <h2>🗺️ Carte Interactive</h2>
+        <div id="souppes-map"></div>
+      </div>
+      <div id="souppes-contacts" class="tab-content">
+        <h2>📞 Carnet d'Adresses</h2>
+        <p>Aucun contact pour l'instant.</p>
+      </div>
+      <div id="souppes-dossiers" class="tab-content">
+        <h2>📁 Dossiers</h2>
+        <p>Aucun dossier pour l'instant.</p>
+      </div>
+    </section>
+
+    <!-- Fenêtre modale pour les CR -->
+    <div id="cr-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+      <div style="background: white; margin: 5% auto; padding: 2rem; border-radius: 8px; max-width: 800px;">
+        <h2 id="cr-title">Compte-Rendu</h2>
+        <div id="cr-content" style="margin-top: 1rem;"></div>
+        <button onclick="closeCR()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #0053B3; color: white; border: none; border-radius: 4px; cursor: pointer;">Fermer</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>DINUM - Délégué du Préfet | Fontainebleau | 2026</p>
+  </footer>
+
+  <!-- Leaflet JS pour la carte -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Script principal -->
+  <script src="js/main.js"></script>
+</body>
+</html>
